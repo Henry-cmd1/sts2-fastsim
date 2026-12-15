@@ -45,7 +45,19 @@ Measured on a Windows laptop (i7-13650HX, 32 GB) while a training job saturated 
   patches themselves work with any client that speaks JSON lines to `Sts2Headless.dll`.
 * Windows (tested), macOS (tested for the cross-platform gate). Linux: see limitations.
 
-## Quick start
+## Install
+
+```bash
+pip install git+https://github.com/Henry-cmd1/sts2-fastsim          # or: pip install -e . in a clone
+sts2-fastsim build --main <path to slay-the-spire-2-ai> --allow-unverified   # builds the fast runner into ~/.sts2-fastsim/build
+FASTSIM=1 PYTHONPATH=$(sts2-fastsim hook-path) python your_training_script.py
+sts2-fastsim tools                       # list the tools; run one with: sts2-fastsim tool verify --main <path> ...
+```
+
+The pip package installs as `sts2fastsim` (`sts2fastsim.archive`: archive, clone and fight-spec helpers). Use `FASTSIM_BUILD=<dir>`
+to build and look for the runner elsewhere. Working from a clone (below) behaves the same and keeps everything inside the repo.
+
+## Quick start (from a clone)
 
 ```bash
 git clone https://github.com/Henry-cmd1/slay-the-spire-2-ai   # the main project, once

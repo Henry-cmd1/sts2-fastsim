@@ -37,7 +37,13 @@ AFTER_FIGHT = {"card_reward", "map_select", "game_over", "rewards", "event_choic
 
 
 def fast_dir():
-    info = REPO / ".build/fastsim.json"
+    here = pathlib.Path(__file__).resolve()
+    if os.environ.get("FASTSIM_BUILD"):
+        info = pathlib.Path(os.environ["FASTSIM_BUILD"]) / "fastsim.json"
+    elif "site-packages" in here.parts:
+        info = pathlib.Path.home() / ".sts2-fastsim" / "build" / "fastsim.json"
+    else:
+        info = REPO / ".build/fastsim.json"
     if os.environ.get("FASTSIM_RUNNER"):
         return pathlib.Path(os.environ["FASTSIM_RUNNER"])
     return pathlib.Path(json.loads(info.read_text(encoding="utf-8"))["runner"])

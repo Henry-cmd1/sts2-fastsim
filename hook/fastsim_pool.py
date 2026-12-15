@@ -38,7 +38,13 @@ def _runner_dir():
     configured = os.environ.get("FASTSIM_RUNNER")
     if configured:
         return pathlib.Path(configured)
-    build = pathlib.Path(__file__).resolve().parents[1] / ".build"
+    here = pathlib.Path(__file__).resolve()
+    if os.environ.get("FASTSIM_BUILD"):
+        build = pathlib.Path(os.environ["FASTSIM_BUILD"])
+    elif "site-packages" in here.parts:
+        build = pathlib.Path.home() / ".sts2-fastsim" / "build"
+    else:
+        build = here.parents[1] / ".build"
     info = build / "fastsim.json"
     if info.exists():
         return pathlib.Path(json.loads(info.read_text(encoding="utf-8"))["runner"])

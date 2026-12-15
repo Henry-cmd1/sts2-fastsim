@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 gate_set/
 *.sif
+build/
+dist/
+*.egg-info/

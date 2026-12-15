@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sts2-fastsim"
+version = "0.1.0"
+description = "Fast, exact simulation for Slay the Spire 2 AI training: warm headless-runner pool, in-process resets, batching, verification and search tools."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.24"]
+keywords = ["slay-the-spire", "reinforcement-learning", "simulator", "game-ai"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Games/Entertainment",
+]
+
+[project.optional-dependencies]
+infer = ["torch"]
+
+[project.urls]
+Homepage = "https://github.com/Henry-cmd1/sts2-fastsim"
+
+[project.scripts]
+sts2-fastsim = "sts2fastsim.cli:main"
+
+[tool.setuptools]
+packages = ["sts2fastsim", "sts2fastsim.archive", "sts2fastsim.hook", "sts2fastsim.runner", "sts2fastsim.tools", "sts2fastsim.infer"]
+
+[tool.setuptools.package-dir]
+sts2fastsim = "pkg"
+"sts2fastsim.archive" = "archive"
+"sts2fastsim.hook" = "hook"
+"sts2fastsim.runner" = "runner"
+"sts2fastsim.tools" = "tools"
+"sts2fastsim.infer" = "infer"
+
+[tool.setuptools.package-data]
+"sts2fastsim.runner" = ["FastExt.cs"]

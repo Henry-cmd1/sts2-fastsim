@@ -2,7 +2,7 @@
 
 Reuses the main project's vendored sts2-cli source, .NET SDK and installed game, applies the main
 project's own patches (its setup_headless.py), then the sts2-fastsim patches, and builds into
-<sts2-fastsim>/.build. Run it from anywhere:
+<sts2-fastsim>/.build (or $FASTSIM_BUILD; ~/.sts2-fastsim/build when pip-installed). Run it from anywhere:
 
     python runner/setup_fast.py --main "<main>"
 
@@ -18,7 +18,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-BUILD = REPO / ".build"
+BUILD = (Path(os.environ["FASTSIM_BUILD"]) if os.environ.get("FASTSIM_BUILD") else
+         Path.home() / ".sts2-fastsim" / "build" if "site-packages" in HERE.parts else REPO / ".build")
 
 
 def replace(path, old, new, *, count=None, required=True, log=None):
