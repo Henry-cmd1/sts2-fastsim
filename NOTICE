@@ -1,0 +1,7 @@
+sts2-fastsim patches and builds on third-party software; none of it is redistributed in this repository.
+
+* sts2-cli (https://github.com/wuhao21/sts2-cli) and its fork sts2-cli-update (https://github.com/aAltria/sts2-cli-update):
+  the headless runner whose source is patched at build time. MIT licensed. The patcher contains short source snippets of
+  that project only as match patterns.
+* Slay the Spire 2 is the property of Mega Crit Games. This repository contains no game files, game binaries, game data,
+  saves or art. Build and run steps read your own installed copy.

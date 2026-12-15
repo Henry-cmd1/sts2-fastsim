@@ -1,0 +1,25 @@
+Bootstrap: docker
+From: mcr.microsoft.com/dotnet/sdk:10.0
+
+%labels
+    Purpose sts2-fastsim runner + Python tooling (game files are NOT included)
+
+%post
+    apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-venv git ca-certificates
+    python3 -m venv /opt/venv
+    /opt/venv/bin/pip install --no-cache-dir numpy
+    # torch is installed per-job image layer or from the cluster module; keep the image small
+    rm -rf /var/lib/apt/lists/*
+
+%environment
+    export PATH=/opt/venv/bin:$PATH
+    export DOTNET_CLI_TELEMETRY_OPTOUT=1
+    export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+    export STS2_QUIET=1
+
+%runscript
+    exec "$@"
+
+%help
+    Bind the game folder and the repos, e.g.
+      apptainer exec --bind $GAME:/game --bind $WORK:/work sts2fast.sif bash /work/sts2-fastsim/scripts/build_linux.sh

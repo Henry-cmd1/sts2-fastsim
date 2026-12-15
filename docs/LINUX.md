@@ -1,0 +1,18 @@
+---
+status: sketch (Dec 15), nothing ported; follows main repo docs/specs/portability.md rules 1,3,5,6
+---
+# Linux runner sketch
+
+- **Build:** `runner/setup_fast.py` already reuses the main repo's `setup_headless.py` (vendored sts2-cli source, .NET SDK, game folder), so a Linux build is: install the .NET 10 SDK (or use the container image), point `--main` at the checkout and `--game` at the mounted game folder, run setup_fast.py. The patcher is pure Python and path-agnostic (`pathlib`). Expected differences: `timeBeginPeriod` is guarded to Windows already; the 15.6 ms Sleep granularity does not exist on Linux (Nap just sleeps); `sts2.dll` hash differs again so `--allow-unverified`.
+- **Game files:** read from a mounted folder, never in the image or repo (your own licensed copy).
+- **Hook:** `hook/fastsim_pool.py` uses `subprocess.Popen` replacement and reader threads, no Windows calls; fine on Linux. `os.nice` replaces below-normal priority.
+- **Gate (rule 3):** `tools/verify.py --fights` on 50 saved fights from bench_set_v2 on Linux vs the training PC digests: identical at every step; then bench A-vs-A = 0. Platform risks: floating point formatting/culture (set `InvariantGlobalization=1`), dictionary/file ordering, path separators in saves (`user://`).
+- **Test machines:** the cloud container (Linux, 4 CPUs, dotnet 8 only; needs SDK 10 plus the game dll, which are not here) and the MacBook (when open). First test must be where the game files exist.
+- **Cluster use:** one warm-pool per node, workers write shards (archive/shards.py) with manifests; work queue of seeds/checkpoints as files; Slurm array jobs; no sockets.
+
+## Concrete plan (Dec 15, for v11 prep packages D/E)
+- **Build/dll:** same pipeline as Windows. `runner/setup_fast.py` now has a Linux branch: uses the `dotnet` already in the container (SDK 10), takes the game folder from `STS2_GAME`, builds `Sts2Headless.dll` (framework-dependent, platform-neutral managed code, plus the Godot stub). The game's own `sts2.dll` is managed, so the Linux runner can use the **same managed game files as the the training PC** (copy the maintainer's Windows `data_sts2_windows_x86_64` folder; native Steam/Godot DLLs are never loaded by the stub). That makes "same game build" exact; the runner source is vendored in the main repo (`vendor/sts2-cli-update-main`), copied along because cluster nodes may have no internet.
+- **Container:** `containers/sts2fast.def` (Apptainer; built on a machine with root/fakeroot or `apptainer build --fakeroot`, then copied as a .sif). Game files and repos are bind-mounted: `apptainer exec --bind $GAME:/game --bind $WORK:/work sts2fast.sif`, with `STS2_GAME=/game MAIN_REPO=/work/slay-the-spire-2-ai`. No root needed at run time.
+- **Slurm:** one job = one node; `scripts/build_linux.sh` once, then N workers per node via the warm pool (`FASTSIM=1`, `PYTHONPATH=hook`); workers write shards, no sockets. Array jobs for seed/checkpoint work queues, SIGTERM handler + atomic checkpoints per the portability spec.
+- **Gate:** `python tools/linux_gate.py record --main <main> --out gate_set --saves 50` on the the training PC (writes the 50 saves plus per-step digests), copy `gate_set/` to Linux, `python tools/linux_gate.py check --main <main> --gate gate_set`; passes only if every fight is identical at every step. Then bench A-vs-A = 0.
+- **Status:** all of this is written but untested; the cloud container has no game files or SDK 10, so the first real run needs the the training PC (record) and a Linux box with the game folder. Open risks: floating-point/culture (set `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, done in the image), `user://` save paths, file-order dependent code.
